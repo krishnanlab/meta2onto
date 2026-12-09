@@ -9,7 +9,10 @@ import {
   samplesSchema,
   statsSchema,
   studiesSchema,
+  studyLookupSchema,
 } from "~/api/types";
+
+export const maxPageSize = 999999;
 
 /** get project wide stats */
 export const getStats = async () => {
@@ -32,7 +35,7 @@ export const studySearch = async ({
   term = "",
   ordering = "",
   offset = 0,
-  limit = 100,
+  limit = 10,
   facets = {} as Record<string, string[]>,
 }) => {
   const url = new URL(`${api}/study/search/`);
@@ -52,7 +55,7 @@ export const studyLookup = async ({
   studies = [] as Cart["studies"],
   ordering = "",
   offset = 0,
-  limit = 100,
+  limit = 10,
 }) => {
   const url = new URL(`${api}/study/lookup/`);
   url.searchParams.set("ordering", ordering);
@@ -61,10 +64,10 @@ export const studyLookup = async ({
   const options = {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: { ids: studies.map((s) => s.id) },
+    body: { studies },
   };
   analytics.event("study_lookup", { studies });
-  const data = await request(url, studiesSchema, options);
+  const data = await request(url, studyLookupSchema, options);
   return data;
 };
 

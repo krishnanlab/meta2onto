@@ -131,6 +131,16 @@ class GEOPlatformSerializer(serializers.ModelSerializer):
         model = GEOPlatform
         fields = "__all__"
 
+
+class StudyLookupItemSerializer(serializers.Serializer):
+    id = serializers.CharField()
+    term = serializers.CharField(allow_blank=True)
+
+
+class StudyLookupSerializer(serializers.Serializer):
+    studies = StudyLookupItemSerializer(many=True)
+
+
 class GEOSeriesSerializer(serializers.ModelSerializer):
     """Serializer for GEOSeries model."""
 
@@ -157,24 +167,21 @@ class GEOSeriesSerializer(serializers.ModelSerializer):
     database = serializers.SerializerMethodField()
 
     def get_database(self, obj):
-        series_dbs = {
+        databases = {
             item.database: {
                 "url": item.url.strip() if item.url else item.url,
             }
             for item in obj.databases.all()
         }
 
-        external_refs = {
-            item.database: {
-                "external_id": (
-                    item.external_id.strip()
-                    if item.external_id else item.external_id
-                ),
-            }
-            for item in obj.external_db_refs.all()
-        }
+        for item in obj.external_db_refs.all():
+            entry = databases.setdefault(item.database, {})
+            entry["external_id"] = (
+                obj.gse if item.database == "ARCHS4"
+                else item.external_id.strip() if item.external_id else item.external_id
+            )
 
-        return {**series_dbs, **external_refs}
+        return databases
 
     # FIXME: renames to support frontend changes; i'm probably going to
     # keep the db layer the same to ease imports and just rename fields at the
@@ -277,6 +284,14 @@ class GEOSeriesSerializer(serializers.ModelSerializer):
             "classification",
             "feedback"
         ]
+
+
+class GEOSeriesLookupSerializer(GEOSeriesSerializer):
+    term = serializers.CharField(source="lookup_term", read_only=True)
+
+    class Meta(GEOSeriesSerializer.Meta):
+        fields = GEOSeriesSerializer.Meta.fields + ["term"]
+
 
 class GEOSampleSerializer(serializers.ModelSerializer):
     """Serializer for GEOSample model."""

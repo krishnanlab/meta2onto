@@ -23,7 +23,7 @@ import {
   Table2,
   Trash,
 } from "lucide-react";
-import { cartLookup, shareCart, studyLookup } from "~/api/api";
+import { cartLookup, maxPageSize, shareCart, studyLookup } from "~/api/api";
 import { downloadStudies, getDownloadScript } from "~/api/recount";
 import ActionButton, { copy } from "~/components/ActionButton";
 import Ago from "~/components/Ago";
@@ -95,12 +95,12 @@ export default function Cart() {
 
   /** look up study details from study ids */
   const studyLookupQuery = useQuery({
-    queryKey: ["studyLookup", studies, ordering, offset, limit],
+    queryKey: ["studyLookup", studies, ordering],
     queryFn: () =>
       studyLookup({
         studies,
         ordering: (ordering.desc ? "-" : "") + ordering.id,
-        /** no pagination (no offset/limit), get all studies */
+        limit: maxPageSize,
       }),
     enabled: !!size,
   });
@@ -113,7 +113,7 @@ export default function Cart() {
   const studyDetails = (studyLookupQuery.data?.results || []).map((study) => ({
     ...study,
     /** merge in any details from base cart lookup query */
-    ...cart?.studies.find((s) => s.id === study.id),
+    ...cart?.studies.find((s) => s.id === study.id && s.term === study.term),
   }));
 
   /** page title */
