@@ -1,10 +1,14 @@
 import type { Ontologies, Ontology } from "~/api/types";
 import { findLastIndex, groupBy, orderBy } from "lodash";
-import { ontologies } from "~/api/types";
+import { ontologiesSchema } from "~/api/types";
 import { getAtom, setAtom, storageAtom } from "~/util/atoms";
 
 /** search history */
-export const searchHistoryAtom = storageAtom("search-history", [], ontologies);
+export const searchHistoryAtom = storageAtom(
+  "search-history",
+  [],
+  ontologiesSchema,
+);
 
 /** search history limit */
 const limit = 1000;

@@ -1,14 +1,20 @@
-import type { Feedback } from "~/api/types";
+import type { Cart, Feedback } from "~/api/types";
 import type { ShareCart } from "~/state/cart";
 import analytics from "react-ga4";
 import z from "zod";
 import { api, request } from "~/api";
-import { cart, ontologies, samples, stats, studies } from "~/api/types";
+import {
+  cartSchema,
+  ontologiesSchema,
+  samplesSchema,
+  statsSchema,
+  studiesSchema,
+} from "~/api/types";
 
 /** get project wide stats */
 export const getStats = async () => {
   const url = new URL(`${api}/stats/`);
-  const data = await request(url, stats);
+  const data = await request(url, statsSchema);
   return data;
 };
 
@@ -17,7 +23,7 @@ export const ontologySearch = async (search: string) => {
   const url = new URL(`${api}/ontology/search/`);
   url.searchParams.set("query", search);
   analytics.event("ontology_search", { search });
-  const data = await request(url, ontologies);
+  const data = await request(url, ontologiesSchema);
   return data;
 };
 
@@ -37,13 +43,13 @@ export const studySearch = async ({
   for (const [facet, values] of Object.entries(facets))
     for (const value of values) url.searchParams.append(facet, value);
   analytics.event("study_search", { term, ordering, facets });
-  const data = await request(url, studies);
+  const data = await request(url, studiesSchema);
   return data;
 };
 
 /** batch lookup full study details by ids */
 export const studyLookup = async ({
-  ids = [] as string[],
+  studies = [] as Cart["studies"],
   ordering = "",
   offset = 0,
   limit = 100,
@@ -55,10 +61,10 @@ export const studyLookup = async ({
   const options = {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: { ids },
+    body: { studies },
   };
-  analytics.event("study_lookup", { ids });
-  const data = await request(url, studies, options);
+  analytics.event("study_lookup", { studies });
+  const data = await request(url, studiesSchema, options);
   return data;
 };
 
@@ -75,7 +81,7 @@ export const studySamples = async ({
   url.searchParams.set("ordering", ordering);
   url.searchParams.set("offset", String(offset));
   url.searchParams.set("limit", String(limit));
-  const data = await request(url, samples);
+  const data = await request(url, samplesSchema);
   analytics.event("study_samples", { id });
   return data;
 };
@@ -102,7 +108,7 @@ export const studyFeedback = async (
 export const cartLookup = async (id: string) => {
   const url = new URL(`${api}/cart/${id}/`);
   analytics.event("cart_lookup", { id });
-  const data = await request(url, cart);
+  const data = await request(url, cartSchema);
   return data;
 };
 
@@ -115,6 +121,6 @@ export const shareCart = async (shareCart: ShareCart) => {
     body: shareCart,
   };
   analytics.event("share_cart", shareCart);
-  const data = await request(url, cart, options);
+  const data = await request(url, cartSchema, options);
   return data;
 };

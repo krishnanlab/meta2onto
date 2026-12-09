@@ -1,6 +1,6 @@
 import z from "zod";
 
-export const stats = z.object({
+export const statsSchema = z.object({
   tissues: z.number(),
   diseases: z.number(),
   studies: z.number(),
@@ -10,9 +10,9 @@ export const stats = z.object({
   feedback: z.number(),
 });
 
-export type Stats = z.infer<typeof stats>;
+export type Stats = z.infer<typeof statsSchema>;
 
-export const ontology = z.object({
+export const ontologySchema = z.object({
   id: z.string(),
   type: z.string(),
   name: z.string(),
@@ -21,13 +21,13 @@ export const ontology = z.object({
   performance: z.string(),
 });
 
-export type Ontology = z.infer<typeof ontology>;
+export type Ontology = z.infer<typeof ontologySchema>;
 
-export const ontologies = z.array(ontology);
+export const ontologiesSchema = z.array(ontologySchema);
 
-export type Ontologies = z.infer<typeof ontologies>;
+export type Ontologies = z.infer<typeof ontologiesSchema>;
 
-export const study = z.object({
+export const studySchema = z.object({
   id: z.string(),
   name: z.string(),
   description: z.string(),
@@ -55,26 +55,28 @@ export const study = z.object({
   }),
 });
 
-export type Study = z.infer<typeof study>;
+export type Study = z.infer<typeof studySchema>;
 
-export const studies = z.object({
+export const studiesSchema = z.object({
   count: z.number(),
-  results: z.array(study),
+  results: z.array(studySchema),
   facets: z.record(
     z.string(),
     z.record(z.string(), z.union([z.number(), z.string()])),
   ),
-  meta: z.object({
-    type: z.string(),
-    term: z.string(),
-    name: z.string(),
-    performance: z.string(),
-  }),
+  meta: z
+    .object({
+      type: z.string(),
+      term: z.string(),
+      name: z.string(),
+      performance: z.string(),
+    })
+    .optional(),
 });
 
-export type Studies = z.infer<typeof studies>;
+export type Studies = z.infer<typeof studiesSchema>;
 
-export const sample = z
+export const sampleSchema = z
   .object({
     id: z.string(),
     type: z.string(),
@@ -84,16 +86,16 @@ export const sample = z
   })
   .and(z.record(z.string(), z.unknown()));
 
-export type Sample = z.infer<typeof sample>;
+export type Sample = z.infer<typeof sampleSchema>;
 
-export const samples = z.object({
+export const samplesSchema = z.object({
   count: z.number(),
-  results: z.array(sample),
+  results: z.array(sampleSchema),
 });
 
-export type Samples = z.infer<typeof samples>;
+export type Samples = z.infer<typeof samplesSchema>;
 
-export const cart = z.object({
+export const cartSchema = z.object({
   id: z.string(),
   name: z.string(),
   studies: z.array(
@@ -106,17 +108,17 @@ export const cart = z.object({
   ),
 });
 
-export type Cart = z.infer<typeof cart>;
+export type Cart = z.infer<typeof cartSchema>;
 
-export const feedback = z.object({
+export const feedbackSchema = z.object({
   rating: z.number().min(-1).max(1),
   qualities: z.array(z.string()),
   keywords: z.record(z.string(), z.string()),
   elaborate: z.string(),
 });
 
-export type Feedback = z.infer<typeof feedback>;
+export type Feedback = z.infer<typeof feedbackSchema>;
 
-export const feedbacks = z.record(z.string(), feedback);
+export const feedbacksSchema = z.record(z.string(), feedbackSchema);
 
-export type Feedbacks = z.infer<typeof feedbacks>;
+export type Feedbacks = z.infer<typeof feedbacksSchema>;

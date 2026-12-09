@@ -1,23 +1,23 @@
 import type z from "zod";
 import type { Cart } from "~/api/types";
 import { isEqual, uniqBy, uniqWith } from "lodash";
-import { cart } from "~/api/types";
+import { cartSchema } from "~/api/types";
 import { setAtom, storageAtom } from "~/util/atoms";
 
 /** cart object, before user selects name or submits */
-export const localCart = cart.omit({ id: true, name: true });
+export const localCartSchema = cartSchema.omit({ id: true, name: true });
 /** cart object, after user selects name but before they submit */
-export const shareCart = cart.omit({ id: true });
+export const shareCartSchema = cartSchema.omit({ id: true });
 
 /** cart object, before user selects name or submits */
-export type LocalCart = z.infer<typeof localCart>;
+export type LocalCart = z.infer<typeof localCartSchema>;
 /** cart object, after user selects name but before they submit */
-export type ShareCart = z.infer<typeof shareCart>;
+export type ShareCart = z.infer<typeof shareCartSchema>;
 
 const defaultCart: LocalCart = { studies: [] };
 
 /** cart state */
-export const cartAtom = storageAtom("cart", defaultCart, localCart);
+export const cartAtom = storageAtom("cart", defaultCart, localCartSchema);
 
 /** is study in cart */
 export const inCart = (cart: LocalCart, study: string) =>
@@ -47,7 +47,11 @@ export const removeFromCart = (study: string) =>
 export const clearCart = () => setAtom(cartAtom, defaultCart);
 
 /** cart creation history */
-export const createdCartsAtom = storageAtom("created-carts", [], cart.array());
+export const createdCartsAtom = storageAtom(
+  "created-carts",
+  [],
+  cartSchema.array(),
+);
 
 /** add cart to creation history */
 export const addCreatedCart = (cart: Cart) =>

@@ -77,10 +77,10 @@ export default function Cart() {
   const cart = sharedCart || localCart;
 
   /** cart study ids */
-  const studyIds = (cart.studies || []).map((study) => study.id);
+  const studies = cart.studies;
 
   /** cart size */
-  const size = studyIds.length || 0;
+  const size = studies.length || 0;
 
   /** cart name */
   const name = sharedCart?.name || id;
@@ -95,10 +95,10 @@ export default function Cart() {
 
   /** look up study details from study ids */
   const studyLookupQuery = useQuery({
-    queryKey: ["studyLookup", studyIds, ordering, offset, limit],
+    queryKey: ["studyLookup", studies, ordering, offset, limit],
     queryFn: () =>
       studyLookup({
-        ids: studyIds,
+        studies,
         ordering: (ordering.desc ? "-" : "") + ordering.id,
         /** no pagination (no offset/limit), get all studies */
       }),
@@ -134,10 +134,10 @@ export default function Cart() {
 
   /** reset share query state when cart changes */
   const { reset } = shareMutation;
-  const _studyIds = JSON.stringify(studyIds);
+  const _studies = JSON.stringify(studies);
   useEffect(() => {
     reset();
-  }, [reset, _studyIds]);
+  }, [reset, _studies]);
 
   /** created carts */
   const createdCarts = useAtomValue(createdCartsAtom);
@@ -444,7 +444,7 @@ export default function Cart() {
 
             <Status
               query={studyLookupQuery}
-              loading={`Loading ${formatNumber(studyIds.length)} studies`}
+              loading={`Loading ${formatNumber(studies.length)} studies`}
             />
 
             {!!studyDetails.length && (
