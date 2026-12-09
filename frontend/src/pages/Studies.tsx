@@ -147,7 +147,7 @@ export default function Studies() {
       <H1 className="sr-only">Search results for "{term}"</H1>
 
       <section className="width-lg">
-        <div className="grid grid-cols-[auto_1fr] gap-12 *:min-w-0 max-md:grid-cols-1">
+        <div className="grid grid-cols-[--spacing(60)_10fr] gap-12 *:min-w-0 max-md:grid-cols-1">
           {newSearch && (
             <div className="col-span-full flex flex-wrap items-center justify-center gap-8">
               <SearchBox className="grow" inputRef={searchRef} />
@@ -204,9 +204,9 @@ function Filters({
   } = query.data ?? {};
 
   return (
-    <div className="flex w-60 flex-col gap-8 max-md:w-full max-md:flex-row max-md:flex-wrap max-md:items-start">
+    <div className="flex flex-col gap-8">
       {/* overview */}
-      <dl className="gap-2 [&_dd]:justify-self-end">
+      <dl className="gap-x-4 gap-y-2 [&_dd]:justify-self-end">
         <dt>Term</dt>
         <Tooltip
           content={
@@ -480,14 +480,13 @@ function Result({
     ) : null;
 
   return (
-    <div className="flex flex-col gap-4 rounded-md p-6 shadow-md">
+    <div className="relative flex flex-col gap-4 rounded-md p-6 shadow-md">
       {/* top row */}
-      <div className="flex items-start justify-between gap-8">
-        <strong>{name}</strong>
-        <Tooltip content="Our model's confidence that this study should be annotated to your search term.">
-          <Meter value={confidence.value} />
-        </Tooltip>
-      </div>
+      <Tooltip content="Our model's confidence that this study should be annotated to your search term.">
+        <Meter value={confidence.value} className="absolute top-2 right-2" />
+      </Tooltip>
+
+      <strong className="mr-12">{name}</strong>
 
       {/* details */}
       <div className="flex flex-wrap gap-x-8 gap-y-4">

@@ -1,4 +1,5 @@
 import type { ComponentProps } from "react";
+import clsx from "clsx";
 
 type Props = {
   value: number;
@@ -6,16 +7,25 @@ type Props = {
   max?: number;
 } & ComponentProps<"div">;
 
-export default function Meter({ value, min = 0, max = 1, ...props }: Props) {
+export default function Meter({
+  value,
+  min = 0,
+  max = 1,
+  className,
+  ...props
+}: Props) {
   return (
     <label className="contents">
       <div
-        {...props}
         tabIndex={0}
-        className="grid size-12 shrink-0 place-items-center rounded-full"
+        className={clsx(
+          "grid size-12 shrink-0 place-items-center rounded-full",
+          className,
+        )}
         style={{
           backgroundColor: `color-mix(in hsl, transparent, var(--color-theme) ${10 * value ** 2}%)`,
         }}
+        {...props}
       >
         <span>{(100 * value).toFixed(0)}%</span>
       </div>

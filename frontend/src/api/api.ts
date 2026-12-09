@@ -57,7 +57,7 @@ export const studyLookup = async ({
     headers: { "Content-Type": "application/json" },
     body: { ids },
   };
-  analytics.event("study_batch_lookup", { ids });
+  analytics.event("study_lookup", { ids });
   const data = await request(url, studies, options);
   return data;
 };
