@@ -61,7 +61,7 @@ export const studyLookup = async ({
   const options = {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: { studies },
+    body: { ids: studies.map((s) => s.id) },
   };
   analytics.event("study_lookup", { studies });
   const data = await request(url, studiesSchema, options);
