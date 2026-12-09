@@ -112,8 +112,8 @@ export default function Cart() {
   /** full study details */
   const studyDetails = (studyLookupQuery.data?.results || []).map((study) => ({
     ...study,
-    /** merge in any details from local cart */
-    ...localCart?.studies.find((s) => !shared && s.id === study.id),
+    /** merge in any details from base cart lookup query */
+    ...cart?.studies.find((s) => s.id === study.id),
   }));
 
   /** page title */
