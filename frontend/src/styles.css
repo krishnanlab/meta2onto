@@ -69,7 +69,7 @@
   }
 
   hr {
-    @apply my-12 block h-px shrink-0 border-none bg-stone-300;
+    @apply flex h-px shrink-0 border-none bg-stone-300;
   }
 
   strong,
@@ -181,6 +181,10 @@
 
   [aria-disabled="true"] {
     @apply cursor-not-allowed opacity-50 grayscale;
+  }
+
+  [data-base-ui-tooltip-trigger] {
+    @apply cursor-help;
   }
 
   :not(html) ::-webkit-scrollbar {

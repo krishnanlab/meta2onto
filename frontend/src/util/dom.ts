@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { deepMap, onlyText } from "react-children-utilities";
 import { pick } from "lodash";
-import { waitFor, waitForStable } from "@/util/misc";
+import { waitFor, waitForStable } from "~/util/misc";
 
 export type Theme = Record<`--${string}`, string>;
 

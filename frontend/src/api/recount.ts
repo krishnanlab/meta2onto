@@ -7,8 +7,8 @@ import {
   downloadZip,
   getDirectory,
   getFile,
-} from "@/util/download";
-import { sleep } from "@/util/misc";
+} from "~/util/download";
+import { sleep } from "~/util/misc";
 
 /** map of our species names to recount */
 const speciesMap: Record<string, string> = {

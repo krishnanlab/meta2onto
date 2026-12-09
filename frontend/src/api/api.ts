@@ -1,9 +1,9 @@
-import type { Feedback } from "@/api/types";
-import type { ShareCart } from "@/state/cart";
+import type { Feedback } from "~/api/types";
+import type { ShareCart } from "~/state/cart";
 import analytics from "react-ga4";
 import z from "zod";
-import { api, request } from "@/api";
-import { cart, ontologies, samples, stats, studies } from "@/api/types";
+import { api, request } from "~/api";
+import { cart, ontologies, samples, stats, studies } from "~/api/types";
 
 /** get project wide stats */
 export const getStats = async () => {

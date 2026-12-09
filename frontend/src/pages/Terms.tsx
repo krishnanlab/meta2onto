@@ -1,8 +1,8 @@
 import { Trash2 } from "lucide-react";
-import Button from "@/components/Button";
-import { H1, H2 } from "@/components/Heading";
-import Link from "@/components/Link";
-import Meta from "@/components/Meta";
+import Button from "~/components/Button";
+import { H1, H2 } from "~/components/Heading";
+import Link from "~/components/Link";
+import Meta from "~/components/Meta";
 
 const { VITE_REPO: repo } = import.meta.env;
 

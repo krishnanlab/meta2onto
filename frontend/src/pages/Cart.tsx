@@ -1,6 +1,6 @@
 import type { ColumnSort } from "@tanstack/react-table";
-import type { Cart } from "@/api/types";
-import type { Limit } from "@/components/Pagination";
+import type { Cart } from "~/api/types";
+import type { Limit } from "~/components/Pagination";
 import { useEffect, useState } from "react";
 import analytics from "react-ga4";
 import { useParams } from "react-router";
@@ -23,20 +23,20 @@ import {
   Table2,
   Trash,
 } from "lucide-react";
-import { cartLookup, shareCart, studyLookup } from "@/api/api";
-import { downloadStudies, getDownloadScript } from "@/api/recount";
-import ActionButton, { copy } from "@/components/ActionButton";
-import Ago from "@/components/Ago";
-import Button from "@/components/Button";
-import Database from "@/components/Database";
-import Dialog from "@/components/Dialog";
-import { H1, H2 } from "@/components/Heading";
-import Link from "@/components/Link";
-import Meta from "@/components/Meta";
-import Pagination from "@/components/Pagination";
-import Status, { showStatus } from "@/components/Status";
-import Table from "@/components/Table";
-import Textbox from "@/components/Textbox";
+import { cartLookup, shareCart, studyLookup } from "~/api/api";
+import { downloadStudies, getDownloadScript } from "~/api/recount";
+import ActionButton, { copy } from "~/components/ActionButton";
+import Ago from "~/components/Ago";
+import Button from "~/components/Button";
+import Database from "~/components/Database";
+import Dialog from "~/components/Dialog";
+import { H1, H2 } from "~/components/Heading";
+import Link from "~/components/Link";
+import Meta from "~/components/Meta";
+import Pagination from "~/components/Pagination";
+import Status, { showStatus } from "~/components/Status";
+import Table from "~/components/Table";
+import Textbox from "~/components/Textbox";
 import {
   addCreatedCart,
   cartAtom,
@@ -44,14 +44,14 @@ import {
   clearCreatedCarts,
   createdCartsAtom,
   removeFromCart,
-} from "@/state/cart";
+} from "~/state/cart";
 import {
   downloadCsv,
   downloadFile,
   downloadJson,
   downloadTsv,
-} from "@/util/download";
-import { formatNumber } from "@/util/string";
+} from "~/util/download";
+import { formatNumber } from "~/util/string";
 
 export default function Cart() {
   /** local, current cart */
@@ -83,7 +83,7 @@ export default function Cart() {
   const size = studyIds.length || 0;
 
   /** cart name */
-  const name = cartLookupQuery.data?.name || id;
+  const name = sharedCart?.name || id;
 
   /** custom cart name for sharing */
   const [shareName, setShareName] = useState(name);

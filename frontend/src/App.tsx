@@ -1,4 +1,4 @@
-import "@/styles.css";
+import "~/styles.css";
 import "@fontsource-variable/sometype-mono";
 import "@fontsource-variable/outfit";
 import { useEffect } from "react";
@@ -11,18 +11,18 @@ import {
   useLocation,
 } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import Footer from "@/components/Footer";
-import Header from "@/components/Header";
-import About from "@/pages/About";
-import Cart from "@/pages/Cart";
-import Help from "@/pages/Help";
-import Home from "@/pages/Home";
-import NotFound from "@/pages/NotFound";
-import Stats from "@/pages/Stats";
-import Studies from "@/pages/Studies";
-import Terms from "@/pages/Terms";
-import Testbed from "@/pages/Testbed";
-import { scrollTo } from "@/util/dom";
+import Footer from "~/components/Footer";
+import Header from "~/components/Header";
+import About from "~/pages/About";
+import Cart from "~/pages/Cart";
+import Help from "~/pages/Help";
+import Home from "~/pages/Home";
+import NotFound from "~/pages/NotFound";
+import Stats from "~/pages/Stats";
+import Studies from "~/pages/Studies";
+import Terms from "~/pages/Terms";
+import Testbed from "~/pages/Testbed";
+import { scrollTo } from "~/util/dom";
 
 /** app entrypoint */
 export default function App() {
@@ -129,7 +129,7 @@ const routes = [
 ];
 
 /** router */
-const router = createBrowserRouter(routes, {
+export const router = createBrowserRouter(routes, {
   basename: import.meta.env.BASE_URL,
 });
 

@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode } from "react";
 import { useRef } from "react";
 import { Popover as _Popover } from "@base-ui/react";
-import { Arrow, offset, padding } from "@/components/Tooltip";
+import { Arrow, offset, padding } from "~/components/Tooltip";
 
 type Props = {
   children: ReactElement<Record<string, unknown>>;

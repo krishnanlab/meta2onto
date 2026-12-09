@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import clsx from "clsx";
 import { range } from "lodash";
-import { tau } from "@/util/math";
+import { tau } from "~/util/math";
 import classes from "./Rings.module.css";
 
 /** params */

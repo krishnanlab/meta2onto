@@ -1,21 +1,25 @@
-import type { Atom, PrimitiveAtom } from "jotai";
+import type { Atom, PrimitiveAtom, SetStateAction } from "jotai";
 import type z from "zod";
 import { getDefaultStore } from "jotai";
 import { atomWithStorage } from "jotai/vanilla/utils";
 import { debounce } from "lodash";
 
-/** get atom util func */
+/** convenient store-less atom getter */
 export const getAtom = <Value>(atom: Atom<Value>) =>
   getDefaultStore().get(atom);
 
-/** set atom util func */
+/** convenient store-less atom setter */
 export const setAtom = <Value>(
   atom: PrimitiveAtom<Value>,
-  update: Value | ((value: Value) => Value),
+  update: SetStateAction<Value>,
 ) => {
   getDefaultStore().set(atom, update);
   return getAtom(atom);
 };
+
+/** convenient store-less atom subscriber */
+export const subAtom = <Value>(atom: Atom<Value>, callback: () => void) =>
+  getDefaultStore().sub(atom, callback);
 
 /** storage atom with type-safe get */
 export const storageAtom = <Schema extends z.ZodType>(

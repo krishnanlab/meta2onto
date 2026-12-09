@@ -8,10 +8,10 @@ import {
   ThumbsDown,
   ThumbsUp,
 } from "lucide-react";
-import Button from "@/components/Button";
-import { feedbackAtom } from "@/state/feedback";
-import { getHistory, searchHistoryAtom } from "@/state/search";
-import { formatNumber } from "@/util/string";
+import Button from "~/components/Button";
+import { feedbackAtom } from "~/state/feedback";
+import { getHistory, searchHistoryAtom } from "~/state/search";
+import { formatNumber } from "~/util/string";
 
 /** user's app stats */
 export default function Stats() {

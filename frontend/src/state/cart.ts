@@ -1,8 +1,8 @@
 import type z from "zod";
-import type { Cart } from "@/api/types";
+import type { Cart } from "~/api/types";
 import { isEqual, uniqBy, uniqWith } from "lodash";
-import { cart } from "@/api/types";
-import { setAtom, storageAtom } from "@/util/atoms";
+import { cart } from "~/api/types";
+import { setAtom, storageAtom } from "~/util/atoms";
 
 /** cart object, before user selects name or submits */
 export const localCart = cart.omit({ id: true, name: true });

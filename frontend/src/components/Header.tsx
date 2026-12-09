@@ -3,11 +3,11 @@ import { useElementSize } from "@reactuses/core";
 import clsx from "clsx";
 import { useAtomValue } from "jotai";
 import { Menu, ShoppingCart, X } from "lucide-react";
-import Button from "@/components/Button";
-import Logo from "@/components/Logo";
-import Tooltip from "@/components/Tooltip";
-import { cartAtom } from "@/state/cart";
-import { formatNumber } from "@/util/string";
+import Button from "~/components/Button";
+import Logo from "~/components/Logo";
+import Tooltip from "~/components/Tooltip";
+import { cartAtom } from "~/state/cart";
+import { formatNumber } from "~/util/string";
 
 const { VITE_TITLE: title } = import.meta.env;
 

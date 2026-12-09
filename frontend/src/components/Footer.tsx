@@ -1,4 +1,4 @@
-import Link from "@/components/Link";
+import Link from "~/components/Link";
 
 const { VITE_LAB: lab, VITE_WEBSITE: website } = import.meta.env;
 

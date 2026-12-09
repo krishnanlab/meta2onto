@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 import { range } from "lodash";
-import { useTheme } from "@/util/hooks";
+import { useTheme } from "~/util/hooks";
 
 /** params */
 const bounds = 56;

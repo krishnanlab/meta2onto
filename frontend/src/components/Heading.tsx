@@ -1,8 +1,8 @@
 import type { JSX, ReactNode } from "react";
 import { useRef } from "react";
-import Link from "@/components/Link";
-import { renderText } from "@/util/dom";
-import { slugify } from "@/util/string";
+import Link from "~/components/Link";
+import { renderText } from "~/util/dom";
+import { slugify } from "~/util/string";
 
 type Props = {
   /** "indent" level */

@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { ColumnSort } from "@tanstack/table-core";
-import type { Sample, Studies, Study } from "@/api/types";
-import type { Limit } from "@/components/Pagination";
-import type { Column } from "@/components/Table";
+import type { Sample, Studies, Study } from "~/api/types";
+import type { Limit } from "~/components/Pagination";
+import type { Column } from "~/components/Table";
 import { Fragment, useEffect, useRef, useState } from "react";
 import analytics from "react-ga4";
 import Highlighter from "react-highlight-words";
@@ -19,7 +19,6 @@ import {
   CircleSmall,
   Dna,
   Hash,
-  HelpCircle,
   LoaderCircle,
   Logs,
   Minus,
@@ -30,34 +29,34 @@ import {
   Trash2,
   TriangleAlert,
 } from "lucide-react";
-import { studyFeedback, studySamples, studySearch } from "@/api/api";
-import { performanceColor, performanceTooltip, typeColor } from "@/api/maps";
-import Button from "@/components/Button";
-import Checkbox from "@/components/Checkbox";
-import Combobox from "@/components/Combobox";
-import Database from "@/components/Database";
-import Dialog from "@/components/Dialog";
-import { getCartRef } from "@/components/Header";
-import { H1, H3 } from "@/components/Heading";
-import Link from "@/components/Link";
-import Meta from "@/components/Meta";
-import Meter from "@/components/Meter";
-import Pagination from "@/components/Pagination";
-import Pill from "@/components/Pill";
-import Popover from "@/components/Popover";
-import Select from "@/components/Select";
-import Slider from "@/components/Slider";
-import Status, { isLoading } from "@/components/Status";
-import Table from "@/components/Table";
-import Textbox from "@/components/Textbox";
-import Tooltip from "@/components/Tooltip";
-import { SearchBox } from "@/pages/Home";
-import { useUser } from "@/pages/user";
-import { addToCart, cartAtom, inCart, removeFromCart } from "@/state/cart";
-import { clearFeedback, feedbackAtom, setFeedback } from "@/state/feedback";
-import { fly } from "@/util/dom";
-import { useChanged, useDebouncedParams } from "@/util/hooks";
-import { formatDate, formatNumber, likelyDate } from "@/util/string";
+import { studyFeedback, studySamples, studySearch } from "~/api/api";
+import { performanceColor, performanceTooltip, typeColor } from "~/api/maps";
+import Button from "~/components/Button";
+import Checkbox from "~/components/Checkbox";
+import Combobox from "~/components/Combobox";
+import Database from "~/components/Database";
+import Dialog from "~/components/Dialog";
+import { getCartRef } from "~/components/Header";
+import { H1, H3 } from "~/components/Heading";
+import Link from "~/components/Link";
+import Meta from "~/components/Meta";
+import Meter from "~/components/Meter";
+import Pagination from "~/components/Pagination";
+import Pill from "~/components/Pill";
+import Popover from "~/components/Popover";
+import Select from "~/components/Select";
+import Slider from "~/components/Slider";
+import Status, { isLoading } from "~/components/Status";
+import Table from "~/components/Table";
+import Textbox from "~/components/Textbox";
+import Tooltip from "~/components/Tooltip";
+import { SearchBox } from "~/pages/Home";
+import { useUser } from "~/pages/user";
+import { addToCart, cartAtom, inCart, removeFromCart } from "~/state/cart";
+import { clearFeedback, feedbackAtom, setFeedback } from "~/state/feedback";
+import { fly } from "~/util/dom";
+import { useChanged, useDebouncedParams } from "~/util/hooks";
+import { formatDate, formatNumber, likelyDate } from "~/util/string";
 
 /** don't show feedback if confidence below this */
 const feedbackThreshold = 0.75;
@@ -209,23 +208,28 @@ function Filters({
       {/* overview */}
       <dl className="gap-2 [&_dd]:justify-self-end">
         <dt>Term</dt>
-        <dd>{name}</dd>
+        <Tooltip
+          content={
+            <>
+              Searched for "{search}"<br />
+              Selected "{name}"
+            </>
+          }
+        >
+          <dd>{name}</dd>
+        </Tooltip>
         <dt>ID</dt>
         <dd>{term}</dd>
         <dt>Type</dt>
         <dd>
           <Pill value={type} color={typeColor} />
         </dd>
-        <dt>Search</dt>
-        <dd>"{search}"</dd>
       </dl>
+
       <dl className="gap-2 [&_dd]:justify-self-end">
-        <dt className="flex items-center gap-2">
-          Performance
-          <Tooltip content="Our overall confidence in predicted annotations for this search.">
-            <HelpCircle className="text-stone-500" />
-          </Tooltip>
-        </dt>
+        <Tooltip content="Our overall confidence in predicted annotations for this search.">
+          <dt className="flex items-center gap-2">Performance</dt>
+        </Tooltip>
         <dd>
           <Pill
             value={performance}
@@ -244,6 +248,8 @@ function Filters({
           New Search
         </Button>
       )}
+
+      <hr />
 
       {/* sort */}
       <Select
@@ -423,7 +429,11 @@ function Result({
     {
       icon: Hash,
       content: (
-        <Link to={`https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=${id}`}>
+        <Link
+          to={`https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=${id}`}
+          className="no-underline"
+          arrow={false}
+        >
           {id}
         </Link>
       ),
@@ -497,8 +507,13 @@ function Result({
       <p className="truncate-lines" tabIndex={0}>
         <Highlighter
           className="contents"
-          highlightTag={({ children }) => (
-            <Highlight keywords={keywords}>{children}</Highlight>
+          highlightTag={({ children, searchIndex }) => (
+            <Highlight
+              /** keywords listed first considered stronger matches */
+              strength={1 - searchIndex / keywords.length}
+            >
+              {children}
+            </Highlight>
           )}
           caseSensitive
           searchWords={keywords}
@@ -608,17 +623,8 @@ function Result({
   );
 }
 
-type HighlightProps = {
-  keywords: string[];
-  children: ReactNode;
-};
-
 /** custom highlight */
-export function Highlight({ keywords, children }: HighlightProps) {
-  /** get position of highlight in keywords list */
-  const index = typeof children === "string" ? keywords.indexOf(children) : -1;
-  /** keywords listed first considered stronger matches */
-  const strength = 1 - index / keywords.length;
+export function Highlight({ strength = 0, children = (<></>) as ReactNode }) {
   return (
     <mark className="relative isolate bg-transparent">
       <span

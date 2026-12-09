@@ -24,9 +24,9 @@ import {
 } from "@tanstack/react-table";
 import clsx from "clsx";
 import { ArrowUpDown, MoveDown, MoveUp } from "lucide-react";
-import Button from "@/components/Button";
-import Tooltip from "@/components/Tooltip";
-import { formatDate, formatNumber, likelyDate } from "@/util/string";
+import Button from "~/components/Button";
+import Tooltip from "~/components/Tooltip";
+import { formatDate, formatNumber, likelyDate } from "~/util/string";
 
 type Props<Datum extends RowData> = {
   columns: _Columns<Datum>[];

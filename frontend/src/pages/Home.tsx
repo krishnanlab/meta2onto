@@ -1,5 +1,5 @@
 import type { FunctionComponent, ReactNode, RefObject } from "react";
-import type { Ontologies } from "@/api/types";
+import type { Ontologies } from "~/api/types";
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { useDebounce } from "@reactuses/core";
@@ -25,19 +25,19 @@ import {
   ShoppingCart,
   Wrench,
 } from "lucide-react";
-import { getStats, ontologySearch } from "@/api/api";
-import { performanceColor, typeColor } from "@/api/maps";
-import Autocomplete from "@/components/Autocomplete";
-import Button from "@/components/Button";
-import { H2 } from "@/components/Heading";
-import Link from "@/components/Link";
-import Pill from "@/components/Pill";
-import Rings from "@/components/Rings";
-import Status, { showStatus } from "@/components/Status";
-import { Highlight } from "@/pages/Studies";
-import { addSearch, getHistory } from "@/state/search";
-import { useChanged } from "@/util/hooks";
-import { formatNumber } from "@/util/string";
+import { getStats, ontologySearch } from "~/api/api";
+import { performanceColor, typeColor } from "~/api/maps";
+import Autocomplete from "~/components/Autocomplete";
+import Button from "~/components/Button";
+import { H2 } from "~/components/Heading";
+import Link from "~/components/Link";
+import Pill from "~/components/Pill";
+import Rings from "~/components/Rings";
+import Status, { showStatus } from "~/components/Status";
+import { Highlight } from "~/pages/Studies";
+import { addSearch, getHistory } from "~/state/search";
+import { useChanged } from "~/util/hooks";
+import { formatNumber } from "~/util/string";
 
 const { VITE_TITLE: title, VITE_REPO: repo } = import.meta.env;
 
@@ -210,9 +210,9 @@ export default function Home() {
             title="Interpretable"
             description={
               <>
-                We <Highlight keywords={["", "highlight"]}>highlight</Highlight>{" "}
-                words that contribute to each prediction, making it easy to
-                understand why they were made
+                We <Highlight strength={1}>highlight</Highlight> words that
+                contribute to each prediction, making it easy to understand why
+                they were made
               </>
             }
           />

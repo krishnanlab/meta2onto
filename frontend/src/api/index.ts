@@ -1,4 +1,4 @@
-import type z from "zod";
+import z from "zod";
 
 /** base api url */
 export const api = import.meta.env.VITE_API;
@@ -53,11 +53,10 @@ export async function request<Response>(
     error = `Couldn't parse response as ${parse}`;
   }
   /** validate response */
-  try {
-    schema.parse(parsed);
-  } catch (error) {
+  const result = schema.safeParse(parsed);
+  if (result.error) {
     console.groupCollapsed("Validation error");
-    console.error((error as z.ZodError).message);
+    console.log(z.prettifyError(result.error));
     console.groupEnd();
   }
   console.debug(`📣 Response ${url}`, { parsed, response });

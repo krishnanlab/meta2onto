@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from "react";
 import { Tooltip as _Tooltip } from "@base-ui/react";
-import { renderText } from "@/util/dom";
+import { renderText } from "~/util/dom";
 
 type Props = {
   children: ReactElement<Record<string, unknown>>;

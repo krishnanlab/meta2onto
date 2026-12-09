@@ -1,9 +1,9 @@
-import { performanceColor, performanceTooltip } from "@/api/maps";
-import { H1, H2, H3 } from "@/components/Heading";
-import Link from "@/components/Link";
-import Meta from "@/components/Meta";
-import Meter from "@/components/Meter";
-import Pill from "@/components/Pill";
+import { performanceColor, performanceTooltip } from "~/api/maps";
+import { H1, H2, H3 } from "~/components/Heading";
+import Link from "~/components/Link";
+import Meta from "~/components/Meta";
+import Meter from "~/components/Meter";
+import Pill from "~/components/Pill";
 
 export default function Help() {
   return (

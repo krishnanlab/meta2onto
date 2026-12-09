@@ -2,8 +2,8 @@ import ReactTimeAgo from "react-time-ago";
 import clsx from "clsx";
 import TimeAgo from "javascript-time-ago";
 import en from "javascript-time-ago/locale/en";
-import Tooltip from "@/components/Tooltip";
-import { formatDate, parseDate } from "@/util/string";
+import Tooltip from "~/components/Tooltip";
+import { formatDate, parseDate } from "~/util/string";
 
 type Props = {
   /** iso date string or date object */

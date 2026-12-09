@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import clsx from "clsx";
-import Tooltip from "@/components/Tooltip";
+import Tooltip from "~/components/Tooltip";
 
 type Props = {
   value?: string;
@@ -28,7 +28,7 @@ export default function Pill({
         )}
         {...props}
       >
-        <span className="truncate text-center text-black">{value}</span>
+        <span className="truncate text-center text-black">{value || "-"}</span>
       </span>
     </Tooltip>
   );

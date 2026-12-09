@@ -1,9 +1,9 @@
 import { ArrowUpRight, Mail } from "lucide-react";
-import Button from "@/components/Button";
-import { H1, H2 } from "@/components/Heading";
-import Link from "@/components/Link";
-import Meta from "@/components/Meta";
-import { formatNumber } from "@/util/string";
+import Button from "~/components/Button";
+import { H1, H2 } from "~/components/Heading";
+import Link from "~/components/Link";
+import Meta from "~/components/Meta";
+import { formatNumber } from "~/util/string";
 
 export default function About() {
   return (

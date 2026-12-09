@@ -1,11 +1,11 @@
-import Button from "@/components/Button";
-import Dialog from "@/components/Dialog";
-import { H1, H2, H3, H4 } from "@/components/Heading";
-import Link from "@/components/Link";
-import Logo from "@/components/Logo";
-import Meta from "@/components/Meta";
-import Popover from "@/components/Popover";
-import Textbox from "@/components/Textbox";
+import Button from "~/components/Button";
+import Dialog from "~/components/Dialog";
+import { H1, H2, H3, H4 } from "~/components/Heading";
+import Link from "~/components/Link";
+import Logo from "~/components/Logo";
+import Meta from "~/components/Meta";
+import Popover from "~/components/Popover";
+import Textbox from "~/components/Textbox";
 
 export default function Testbed() {
   return (

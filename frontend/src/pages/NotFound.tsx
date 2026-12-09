@@ -1,5 +1,5 @@
-import { H1 } from "@/components/Heading";
-import Meta from "@/components/Meta";
+import { H1 } from "~/components/Heading";
+import Meta from "~/components/Meta";
 
 export default function NotFound() {
   return (

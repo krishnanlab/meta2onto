@@ -1,7 +1,7 @@
-import type { Feedback } from "@/api/types";
+import type { Feedback } from "~/api/types";
 import { cloneDeep } from "lodash";
-import { feedbacks } from "@/api/types";
-import { setAtom, storageAtom } from "@/util/atoms";
+import { feedbacks } from "~/api/types";
+import { setAtom, storageAtom } from "~/util/atoms";
 
 /** study feedback state */
 export const feedbackAtom = storageAtom("feedback", {}, feedbacks);

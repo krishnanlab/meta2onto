@@ -3,7 +3,7 @@ import { useRef } from "react";
 import { Autocomplete as _Autocomplete } from "@base-ui/react";
 import clsx from "clsx";
 import { Search } from "lucide-react";
-import { padding } from "@/components/Tooltip";
+import { padding } from "~/components/Tooltip";
 
 type Props = {
   /** optional input ref */

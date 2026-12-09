@@ -1,6 +1,6 @@
-import { databaseLink, databaseTooltip } from "@/api/maps";
-import Link from "@/components/Link";
-import Pill from "@/components/Pill";
+import { databaseLink, databaseTooltip } from "~/api/maps";
+import Link from "~/components/Link";
+import Pill from "~/components/Pill";
 
 type Props = {
   /** database id */

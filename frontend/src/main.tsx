@@ -1,4 +1,4 @@
-import "@/util/seed";
+import "~/util/seed";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import analytics from "react-ga4";

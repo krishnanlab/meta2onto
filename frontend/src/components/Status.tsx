@@ -3,7 +3,7 @@ import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
 import clsx from "clsx";
 import { isEmpty as _isEmpty } from "lodash";
 import { Check, Info, LoaderCircle, TriangleAlert } from "lucide-react";
-import Tooltip from "@/components/Tooltip";
+import Tooltip from "~/components/Tooltip";
 
 type Query =
   | Pick<UseQueryResult, "data" | "status" | "error" | "isFetching">

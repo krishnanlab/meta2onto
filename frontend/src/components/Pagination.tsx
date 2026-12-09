@@ -6,11 +6,11 @@ import {
   ChevronsLeft,
   ChevronsRight,
 } from "lucide-react";
-import Button from "@/components/Button";
-import Select from "@/components/Select";
-import Tooltip from "@/components/Tooltip";
-import { sleep } from "@/util/misc";
-import { formatNumber } from "@/util/string";
+import Button from "~/components/Button";
+import Select from "~/components/Select";
+import Tooltip from "~/components/Tooltip";
+import { sleep } from "~/util/misc";
+import { formatNumber } from "~/util/string";
 
 const limitOptions = [
   { value: "5" },

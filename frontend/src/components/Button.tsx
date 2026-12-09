@@ -1,6 +1,6 @@
 import type { ComponentProps, Ref } from "react";
 import clsx from "clsx";
-import Link from "@/components/Link";
+import Link from "~/components/Link";
 
 type Props = Base & (_Link | _Button);
 

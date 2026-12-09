@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode } from "react";
 import { Dialog as _Dialog } from "@base-ui/react";
 import { X } from "lucide-react";
-import Button from "@/components/Button";
+import Button from "~/components/Button";
 
 type Props = {
   children: ReactElement<Record<string, unknown>>;
