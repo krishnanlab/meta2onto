@@ -76,6 +76,10 @@ export const studiesSchema = z.object({
 
 export type Studies = z.infer<typeof studiesSchema>;
 
+export const studyLookupSchema = studiesSchema.extend({
+  results: z.array(studySchema.extend({ term: z.string() })),
+});
+
 export const sampleSchema = z
   .object({
     id: z.string(),
