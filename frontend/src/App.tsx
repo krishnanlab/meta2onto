@@ -74,19 +74,11 @@ const routes = [
         element: <Home />,
         loader: async () => {
           /** handle 404 redirect (see 404.html) */
-
-          /** load redirect storage items */
-          const redirectPath = window.sessionStorage.redirectPath || "";
-          const redirectState = JSON.parse(
-            window.sessionStorage.redirectState || "null",
-          );
-
-          /** remove redirect storage items right after consuming */
+          const { redirectPath, redirectState } = window.sessionStorage;
           window.sessionStorage.removeItem("redirectPath");
           window.sessionStorage.removeItem("redirectState");
-
-          if (redirectState !== null)
-            window.history.replaceState(redirectState, "");
+          if (redirectState)
+            window.history.replaceState(JSON.parse(redirectState), "");
           if (redirectPath) {
             console.debug("Redirecting to:", redirectPath);
             console.debug("With state:", redirectState);

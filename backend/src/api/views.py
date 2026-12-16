@@ -1,5 +1,6 @@
 import csv
 import re
+from copy import copy
 
 from django.conf import settings
 from django.db import models, transaction
@@ -41,6 +42,7 @@ from .models import (
     SearchTerm,
     OntologyTerms,
     OntologyTermRating,
+    PositiveStudyAnnotation,
     Feedback,
     Facet,
     SiteStatistic,
@@ -49,11 +51,13 @@ from .serializers import (
     CartSerializer,
     GEOSampleSerializer,
     GEOSeriesSerializer,
+    GEOSeriesLookupSerializer,
     OntologySearchResultsSerializer,
     OrganismSerializer,
     GEOPlatformSerializer,
     SearchTermSerializer,
     DatabaseStatsSerializer,
+    StudyLookupSerializer,
 )
 from .utils.auth import CsrfExemptSessionAuthentication
 
@@ -488,20 +492,67 @@ class GEOSeriesViewSet(viewsets.ReadOnlyModelViewSet):
             }
         )
 
-    # provide a /lookup action to get series by a list of ids
+    # provide a /lookup action to get series by a list of id/term pairs
     @method_decorator(csrf_exempt)
     @action(
         detail=False, methods=["post"], url_path="lookup", permission_classes=[AllowAny]
     )
     def lookup(self, request):
-        # takes a list of series_ids in the body
-        series_ids = request.data.get("ids", [])
-        queryset = self.get_queryset().filter(gse__in=series_ids)
-        page = self.paginate_queryset(queryset)
+        input_serializer = StudyLookupSerializer(data=request.data)
+        input_serializer.is_valid(raise_exception=True)
+        studies = input_serializer.validated_data["studies"]
+        series_ids = {study["id"] for study in studies}
+        existing_ids = set(
+            self.get_queryset().filter(gse__in=series_ids).values_list("gse", flat=True)
+        )
+        studies = [study for study in studies if study["id"] in existing_ids]
+        page = self.paginate_queryset(studies)
+        page_studies = page if page is not None else studies
+        page_ids = {study["id"] for study in page_studies}
+        queryset = self.get_queryset().filter(gse__in=page_ids).prefetch_related(
+            "databases",
+            "external_db_refs",
+            Prefetch(
+                "platforms",
+                queryset=SearchSeriesPlatform.objects.all(),
+                to_attr="prefetched_platforms",
+            ),
+        )
+        series_by_id = {series.gse: series for series in queryset}
+        results = []
+
+        if page_studies:
+            page_terms = {study["term"] for study in page_studies}
+            predictions = {}
+            for series_id, term, confidence, keywords in (
+                SearchTerm.objects.filter(series_id__in=page_ids, term__in=page_terms)
+                .order_by("-confidence", "pk")
+                .values_list("series_id", "term", "confidence", "related_words")
+            ):
+                predictions.setdefault((series_id, term), (confidence, keywords))
+
+            positives = set(
+                PositiveStudyAnnotation.objects.filter(
+                    series_id__in=page_ids, term__in=page_terms
+                ).values_list("series_id", "term")
+            )
+            for study in page_studies:
+                series = copy(series_by_id[study["id"]])
+                series.lookup_term = study["term"]
+                key = (series.gse, study["term"])
+                prediction = predictions.get(key)
+                if prediction is not None:
+                    series.prob, series.keywords = prediction
+                    series.classification = (
+                        "Positive" if key in positives else "Unlabeled"
+                    )
+                results.append(series)
+
+        serializer = GEOSeriesLookupSerializer(
+            results, many=True, context=self.get_serializer_context()
+        )
         if page is not None:
-            serializer = self.get_serializer(page, many=True)
             return self.get_paginated_response(serializer.data)
-        serializer = self.get_serializer(queryset, many=True)
         return Response(serializer.data)
 
     # nest /samples to find related samples for a series
