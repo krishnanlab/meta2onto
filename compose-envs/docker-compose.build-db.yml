@@ -1,0 +1,6 @@
+# used by build_db.sh: initializes an empty database rather than restoring the
+# latest dump from ./db-exports/
+services:
+  db:
+    environment:
+      - SKIP_DB_LOAD=1

@@ -229,3 +229,6 @@ services/postgres/scripts/temp.db.tmp/
 
 # ignores deploy log
 /auto_deploy.log
+
+# user data saved by build_db.sh (has emails, password hashes)
+/user-data/
