@@ -20,19 +20,18 @@ class Command(BaseCommand):
         # Clear existing mappings
         GEOSeriesToGEOPlatforms.objects.all().delete()
 
-        # run the following SQL:
-        # insert into api_geoseriestoplatforms
-        # select series.gse, array_agg(distinct platforms.gpl) from api_geoseries AS series
-        # inner join api_geosample samples on samples.series_id = series.gse
-        # inner join api_geoplatform as platforms on samples.gpl = platforms.gpl
-        # group by series.gse;
-
+        # a sample can belong to several series, so join on each entry of its
+        # series_set rather than on series_id, which is a delimited list.
+        # (series_set must be populated first; see
+        # services/postgres/scripts/resources/backfill_derived.sql)
         copy_sql = """
         INSERT INTO api_geoseriestogeoplatforms (gse, platforms)
-        SELECT series.gse, array_agg(distinct platforms.gpl) from api_geoseries AS series
-        INNER JOIN api_geosample AS samples on samples.series_id = series.gse
-        INNER JOIN api_geoplatform AS platforms on samples.gpl = platforms.gpl
-        GROUP by series.gse;
+        SELECT series.gse, array_agg(DISTINCT platforms.gpl)
+        FROM api_geosample AS samples
+        CROSS JOIN LATERAL unnest(samples.series_set) AS sample_series(gse)
+        INNER JOIN api_geoseries AS series ON series.gse = sample_series.gse
+        INNER JOIN api_geoplatform AS platforms ON samples.gpl = platforms.gpl
+        GROUP BY series.gse;
         """
 
         with transaction.atomic():

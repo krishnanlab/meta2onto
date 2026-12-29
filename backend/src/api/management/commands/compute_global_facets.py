@@ -53,7 +53,7 @@ def populate_platforms():
     qs = GEOPlatform.objects.raw("""
         SELECT
             PL.gpl,
-            SUM(array_length(GEPL.platforms, 1)) AS total
+            COUNT(DISTINCT GEPL.gse) AS total
         FROM api_geoplatform AS PL
         INNER JOIN api_geoseriestogeoplatforms GEPL
             ON PL.gpl = ANY(GEPL.platforms)
@@ -83,7 +83,7 @@ def populate_technologies():
             cursor.execute("""
                 SELECT
                     PL.technology,
-                    SUM(array_length(GEPL.platforms, 1)) AS total
+                    COUNT(DISTINCT GEPL.gse) AS total
                 FROM api_geoplatform AS PL
                 INNER JOIN api_geoseriestogeoplatforms GEPL
                     ON PL.gpl = ANY(GEPL.platforms)

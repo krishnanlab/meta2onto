@@ -109,10 +109,11 @@ def import_eval_terms(path: Path, batch_size: int = DEFAULT_BATCH_SIZE):
 def import_positive_annotations(path: Path, batch_size: int = DEFAULT_BATCH_SIZE):
     """
     positive_study_annotations.parquet files have the following columns:
-      term, ID (GSE)
+      term, series (GSE; named "ID" in files from before November 2026)
     """
 
     pf = pq.ParquetFile(path)
+    series_col = "series" if "series" in pf.schema_arrow.names else "ID"
     inserted = 0
 
     for batch in tqdm(
@@ -128,7 +129,7 @@ def import_positive_annotations(path: Path, batch_size: int = DEFAULT_BATCH_SIZE
                 [
                     PositiveStudyAnnotation(
                         term=row["term"],
-                        series_id=row["ID"],
+                        series_id=row[series_col],
                     )
                     for row in rows
                 ],
