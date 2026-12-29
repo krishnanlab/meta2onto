@@ -3,13 +3,14 @@
 # builds the Meta2Onto database from its source data, rather than from a dump.
 # (to load a dump instead, see run_stack.sh or db-exports/host_load_db.sh)
 #
-# usage: ./build_db.sh [--from STEP] [--allow-existing]
-#                      [--no-save-user-data] [--no-restore-user-data]
+# usage: pipeline-scripts/build_db.sh [--from STEP] [--allow-existing]
+#                                     [--no-save-user-data] [--no-restore-user-data]
 #
 # WARNING: a full build first deletes the existing database, without asking.
 # carts, feedback, and user accounts can't be rebuilt from the source data, so by
-# default they're saved to user-data/user_data_<timestamp>.sql beforehand, and
-# loaded into the new database at the end of the build.
+# default they're saved to user-data/user_data_<timestamp>.jsonl beforehand, and
+# loaded into the new database at the end of the build. see save_user_data.sh and
+# restore_user_data.sh, which can also be run on their own.
 #
 #   --from STEP        resume at the given step, e.g. after fixing a failure;
 #                      keeps the existing database
@@ -74,7 +75,8 @@ fi
 
 [ ! -f /.dockerenv ] || die "this script should be run from the host, not inside a container"
 
-cd "$( dirname -- "${BASH_SOURCE[0]}" )"
+# everything below is relative to the repo root
+cd "$( dirname -- "${BASH_SOURCE[0]}" )/.."
 
 [ -f .env ] || die ".env not found; run ./run_stack.sh once to create it, or copy .env.TEMPLATE and fill in the secrets"
 
@@ -122,17 +124,14 @@ require_rows() {
     done
 }
 
-# tables that can't be rebuilt from the source data. permissions and groups are
-# left out, since they refer to ids that can differ in a new database
-USER_TABLES="auth_user api_cart api_cartitem api_feedback"
 # lists saved files that haven't been restored yet, one per line, so that a build
 # that's interrupted and then resumed or restarted still restores them
 PENDING_FILE="user-data/pending_restore"
 
-# saves USER_TABLES from the existing database, if there is one, to a file in
-# user-data/. exits on any failure, so that the database isn't deleted after it.
+# saves user data from the existing database, if there is one. exits on any
+# failure, so that the database isn't deleted after it.
 save_user_data() {
-    local volume table rows total=0 args=() file
+    local volume file
 
     # don't start the db without a volume, since that'd just create an empty one
     volume=$( compose config | sed -n '/^volumes:/,/^[^ v]/s/^    name: //p' )
@@ -146,64 +145,19 @@ save_user_data() {
     compose stop frontend backend
     compose up -d --wait db
 
-    for table in ${USER_TABLES}; do
-        [ "$( sql_value "SELECT to_regclass('public.${table}') IS NOT NULL" )" = "t" ] || continue
-        rows=$( sql_value "SELECT count(*) FROM public.${table}" )
-        echo "  ${table}: ${rows} rows"
-        total=$(( total + rows ))
-        args+=( -t "public.${table}" )
-    done
-    if [ "${total}" = 0 ]; then
-        echo "* No user data to save"
-        return
-    fi
-
-    # one INSERT per row, so that when restoring, a row that refers to a series
-    # that no longer exists is skipped without losing the others.
-    # the file has emails and password hashes, so make it readable only by us
-    mkdir -p user-data
-    file="user-data/user_data_$( date +%Y-%m-%d_%H%M%S ).sql"
-    ( umask 077; compose exec -T db sh -c \
-        'exec pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --data-only --column-inserts --on-conflict-do-nothing "$@"' \
-        pg_dump "${args[@]}" < /dev/null > "${file}.partial" ) \
-        || die "couldn't save the user data; the database hasn't been deleted"
-    [ "$( grep -c '^INSERT INTO ' "${file}.partial" )" -ge "${total}" ] \
-        || die "${file}.partial is missing rows; the database hasn't been deleted"
-    mv "${file}.partial" "${file}"
-    echo "${file}" >> "${PENDING_FILE}"
-    echo "* Saved user data to ${file}"
+    file="user-data/user_data_$( date +%Y-%m-%d_%H%M%S ).jsonl"
+    pipeline-scripts/save_user_data.sh "${file}" || die "the user data wasn't saved, so the database hasn't been deleted"
+    # there's no file if there was nothing to save
+    [ ! -f "${file}" ] || echo "${file}" >> "${PENDING_FILE}"
 }
 
-print_restore_command() {
-    echo "  docker compose exec -T db sh -c 'psql -q -U \"\$POSTGRES_USER\" -d \"\$POSTGRES_DB\"' < $1"
-}
-
-# loads every pending file, oldest first. rows that refer to a series that isn't
-# in the new database are skipped; any other error stops the script
+# restores every pending file, oldest first
 restore_user_data() {
-    local file log missing existing
+    local file
     while [ -s "${PENDING_FILE}" ]; do
         file=$( head -n 1 "${PENDING_FILE}" )
-        [ -f "${file}" ] || die "${file} is listed in ${PENDING_FILE}, but doesn't exist; remove that line to skip it"
-        log="${file%.sql}.restore.log"
-
-        echo "* Restoring user data from ${file}..."
-        if ! ( umask 077; compose exec -T db sh -c 'exec psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
-                < "${file}" > "${log}" 2>&1 ) \
-            || [ "$( grep 'ERROR: ' "${log}" | grep -cv 'violates foreign key constraint' )" != 0 ]
-        then
-            echo "* The database is built, but its user data wasn't fully restored. See ${log}, then retry with:" >&2
-            print_restore_command "${file}" >&2
-            exit 1
-        fi
-
-        # psql prints "INSERT 0 0" for a row whose id or unique key is already taken
-        missing=$( grep -c 'ERROR: ' "${log}" || true )
-        existing=$( grep -c '^INSERT 0 0' "${log}" || true )
-        echo "* Restored $( grep -c '^INSERT 0 1' "${log}" || true ) rows of user data"
-        [ "${missing}" = 0 ] || echo "  skipped ${missing} rows for series that aren't in the new database"
-        [ "${existing}" = 0 ] || echo "  skipped ${existing} rows that conflict with ones already in the new database"
-        if [ "${missing}" = 0 ] && [ "${existing}" = 0 ]; then rm -f "${log}"; else echo "  (see ${log})"; fi
+        pipeline-scripts/restore_user_data.sh "${file}" \
+            || die "the database is built, but its user data wasn't restored. to retry, run: pipeline-scripts/restore_user_data.sh ${file}"
 
         # done with this file, so take it off the list
         sed 1d "${PENDING_FILE}" > "${PENDING_FILE}.tmp"
@@ -308,7 +262,7 @@ for step in ${STEPS}; do
     [ "${STARTED}" = 1 ] || continue
 
     echo "* === ${step} (started $( date +%H:%M:%S )) ==="
-    trap 'echo "* Build failed in step: '"${step}"'. Resume with: ./build_db.sh --from '"${step}"'" >&2' EXIT
+    trap 'echo "* Build failed in step: '"${step}"'. Resume with: pipeline-scripts/build_db.sh --from '"${step}"'" >&2' EXIT
     "step_${step}"
 done
 trap - EXIT
@@ -318,7 +272,7 @@ if [ -s "${PENDING_FILE}" ]; then
         restore_user_data
     else
         echo "* Not restoring user data, since --no-restore-user-data was given. To load it later, run:"
-        while read -r file; do print_restore_command "${file}"; done < "${PENDING_FILE}"
+        while read -r file; do echo "  pipeline-scripts/restore_user_data.sh ${file}"; done < "${PENDING_FILE}"
         # the user has opted out, so don't restore it after some later build
         rm -f "${PENDING_FILE}"
     fi
